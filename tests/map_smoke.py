@@ -106,12 +106,14 @@ with sync_playwright() as p:
     page.locator("#photo-close").click()
     expect(page.locator("#photo-panel")).to_be_hidden()
 
-    page.locator("#consent").check()
     page.locator("#autofill").check()
     page.locator("#gps").click()
     expect(page.locator("#place")).to_have_value("London")
     expect(page.locator("#country")).to_have_value("GB")
     assert len(geocodes)==1 and "latitude=51.5&longitude=-0.12" in geocodes[0]
+    expect(page.locator("#submit")).to_be_disabled()
+    assert not submits
+    page.locator("#consent").check()
     page.locator("#nickname").fill("@LocalDog")
     page.locator("#submit").click()
     expect(page.locator("#status")).to_contain_text("Sticker registered")
@@ -121,6 +123,13 @@ with sync_playwright() as p:
     page.goto(BASE + "#pin=" + MISSING)
     expect(page.locator("#mapstatus")).to_contain_text("no longer available")
     expect(page.locator("#photo-panel")).to_be_hidden()
+    page.goto(BASE + "?scan=1&id=QR-456")
+    expect(page.locator("#scan-intro")).to_be_visible()
+    expect(page.locator("#sticker")).to_have_value("QR-456")
+    assert page.evaluate("document.querySelector('#register').nextElementSibling.id") == "browse-map"
+    expect(page.locator("header a")).to_have_attribute("href","https://httpsmarket.com")
+    expect(page.locator("#submit")).to_be_disabled()
+    assert len(submits)==1 and len(geocodes)==1
     assert not errors, errors
     print("PASS: Mobile map, pin deep link, QR prefill, X links, copy fallback, optional photo upload/view, rounded GPS, registration, missing pin")
     browser.close()
