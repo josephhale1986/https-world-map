@@ -1,18 +1,9 @@
-# HTTPS World Map — Proof of Presence
-
-## Deployment
-1. Repository Settings → Pages → Deploy from a branch → main → / (root) → Save.
-2. Create a separate Supabase project (do not use the Hail Mary database). Run database.sql in the SQL Editor. The SQL is intended for a new project and has not yet been executed.
-3. In index.html, set config.url to the project API URL and config.key to its publishable key. Never use a service role or secret key.
-4. Visit the GitHub Pages URL. The map should load and show zero approved sightings.
-5. For a controlled test only, enable the commented column-specific insert grant in database.sql by running that GRANT separately, and set config.submissionsEnabled to true. Submit one sighting after agreeing to approximate public location sharing. Verify it stays hidden until approved. Approve using Supabase Table Editor. Refresh the map. Revoke the insert grant and disable submissions after testing.
-6. Before a public launch, replace direct client writes with a server-side CAPTCHA-verified and rate-limited endpoint. Do not expose a service role key to the browser. Public submissions are deliberately disabled by default.
-
-## Existing stickers
-Link from https://httpsmarket.com to the Pages URL. Once a custom domain is configured, use https://map.httpsmarket.com/ instead. Future QR links can use ?id=HTTPS-00001. Sticker IDs are user-reported, not proof of authenticity or ownership.
-
-## Privacy and moderation
-No wallet or account required for the prototype. Location is opt-in, rounded to two decimal places before transmission, and shown only when approved. Do not accept home addresses, personal details, unauthorized placements, or unsafe locations. The map counts approved entries and distinct reported place labels, not independently verified cities/countries. Multiple stickers with the same ID at the same rounded location are treated as duplicates. GPS and IDs can be spoofed. The prototype does not include photo upload, leaderboard, country geocoding, repeat scan counts, or automated verification.
-
-## Map
-Leaflet 1.9.4 with OpenStreetMap tiles, attribution included. Review https://operations.osmfoundation.org/policies/tiles/ before scaling and use an appropriate tile provider for larger traffic.
+# HTTPS World Map — Community release
+Hosted on GitHub Pages, Supabase database and Edge Functions. No Base44.
+Current public site: https://josephhale1986.github.io/https-world-map/
+Public registration uses register-community, not the earlier pilot endpoint. The database has already been configured. Do not re-run the original setup SQL on production. Files database.sql, community.sql and community-legacy.sql describe the schema changes; the pilot-only schema also exists in the database.
+Community reports publish automatically with consent. The location is rounded to 0.01 degrees before submission. No identity or physical sticker verification. Optional nickname is public and unverified. Country labels are user-reported. Reports are not counts of independently verified physical stickers. Multiple anonymous users may report the same grid location; duplicate legacy reports from the same network bucket in the same cell/day are blocked. Unique sticker IDs are blocked at the same rounded location.
+Abuse controls: server validates inputs, honeypot, best-effort network-bucket quota (5 requests/hour), global quota (500/day), and duplicate prevention; no CAPTCHA yet. Network headers may not be authoritative, shared networks share a quota, and bot abuse remains possible. Raw network identifiers are not stored by application code; the short-lived hashed buckets are purged on subsequent requests. Public clients cannot directly write the table or call the privileged RPC. To remove spam, use the Supabase Table Editor to set approved=false. Never put a service role key in GitHub.
+Optional GPS city/country lookup uses BigDataCloud only with separate consent; it receives current location and IP. Manual fields are always available.
+Custom domain: verify ownership in GitHub account settings, set map.httpsmarket.com in repo Settings > Pages, then add a DNS CNAME map -> josephhale1986.github.io at the domain provider. Enable Enforce HTTPS when available. Do not change apex records. Add a Register a sticker link on httpsmarket.com for already-printed stickers; future QR codes can use the map URL with optional ?id=HTTPS-00001. The existing QR does not uniquely identify a sticker.
+Pending: optional photo gallery/upload moderation, stronger CAPTCHA, DNS and homepage link, final mobile submission test. No photo proof is required or planned for map publication.
