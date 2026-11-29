@@ -13,7 +13,7 @@
 <button type="button" id="gps">Use my location</button><p id="coords">Location not selected.</p><button id="submit" type="submit" disabled>Submit sighting</button><p id="status" role="status" aria-live="polite"></p></form><p class="fine">Location is requested only when you press the GPS button. Coordinates are rounded to about 0.01° (roughly 1 km north–south) before transmission. Submissions are unverified and require approval. No account or wallet required.</p></section><footer>Community project • Map data © OpenStreetMap contributors • Only place stickers where authorized.</footer></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const config={url:"",key:"",submissionsEnabled:false}; // Set public project URL and publishable key only; never a service role key.
+const config={url:"https://bgsxdoldjithdvdjedqm.supabase.co",key:"sb_publishable_CtHxznibmtz1_mHmybgTtA_EcbsAnwn",submissionsEnabled:false}; // Set public project URL and publishable key only; never a service role key.
 const el=id=>document.getElementById(id);let loc=null,busy=false,map,markers;
 const ready=!!(config.url&&config.key);
 const api=(path,opts={})=>fetch(config.url.replace(/\/$/,"")+"/rest/v1/"+path,{...opts,headers:{apikey:config.key,"Content-Type":"application/json",...(opts.headers||{})}});
