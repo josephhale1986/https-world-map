@@ -128,7 +128,20 @@ with sync_playwright() as p:
     expect(page.locator("#sticker")).to_have_value("QR-456")
     assert page.evaluate("document.querySelector('#register').nextElementSibling.id") == "browse-map"
     expect(page.locator("header a")).to_have_attribute("href","https://httpsmarket.com")
+    expect(page.locator("#draft-preview")).to_be_visible()
+    expect(page.locator("#coords")).to_contain_text("51.5, -0.12")
     expect(page.locator("#submit")).to_be_disabled()
+    assert len(submits)==1 and len(geocodes)==1
+    denied=ctx.new_page()
+    denied.add_init_script("""Object.defineProperty(navigator,'permissions',{value:{
+      query:()=>Promise.resolve({state:'denied'})
+    }}); window.gpsCalls=0;
+    Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:()=>window.gpsCalls++}});
+    """)
+    denied.goto(BASE + "?scan=1")
+    expect(denied.locator("#scan-intro")).to_be_visible()
+    expect(denied.locator("#draft-preview")).to_be_hidden()
+    assert denied.evaluate("window.gpsCalls")==0
     assert len(submits)==1 and len(geocodes)==1
     assert not errors, errors
     print("PASS: Mobile map, pin deep link, QR prefill, X links, copy fallback, optional photo upload/view, rounded GPS, registration, missing pin")
