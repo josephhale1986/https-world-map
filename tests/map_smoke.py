@@ -45,6 +45,10 @@ with sync_playwright() as p:
         if "rest/v1/sticker_sightings?" in url:
             return send(PINS)
         if "rest/v1/sticker_photos?" in url:
+            if "select=sighting_id,jpeg" in url:
+                return send([{"sighting_id":photo["sighting"],"jpeg":photo["jpeg"]} for photo in uploads])
+            if "select=sighting_id&" in url:
+                return send([{"sighting_id":photo["sighting"]} for photo in uploads])
             if fail_gallery[0]:
                 fail_gallery[0]=False
                 return route.fulfill(status=503, headers={"Access-Control-Allow-Origin":"*"})
@@ -105,6 +109,25 @@ with sync_playwright() as p:
     expect(page.locator("#photo-viewer")).to_be_hidden()
     page.locator("#photo-close").click()
     expect(page.locator("#photo-panel")).to_be_hidden()
+    expect(page.locator("#tracks .track")).to_have_count(1)
+    page.get_by_role("button", name="Show sticker in London").click()
+    expect(page.locator("#photo-panel")).to_be_visible()
+    expect(page.locator("#photo-meta")).to_contain_text("United Kingdom")
+    expect(page.locator("#photo-meta a")).to_have_attribute("href","https://x.com/TuxDog")
+    page.keyboard.press("Escape")
+    expect(page.locator("#photo-panel")).to_be_hidden()
+    page.locator("#map-country").select_option("FR")
+    expect(page.locator("#mapstatus")).to_have_text("1 sticker report shown.")
+    expect(page.locator("#tracks .track")).to_have_count(0)
+    page.locator("#map-country").select_option("")
+    page.locator("#with-photos").click()
+    expect(page.locator("#with-photos")).to_have_attribute("aria-pressed","true")
+    expect(page.locator("#mapstatus")).to_have_text("1 sticker report shown.")
+    page.locator("#with-photos").click()
+    expect(page.locator("#mapstatus")).to_have_text("2 sticker reports shown.")
+    page.evaluate("map.setZoom(2)")
+    expect(page.locator(".map-cluster")).to_have_count(1)
+    assert page.evaluate("document.documentElement.scrollWidth") == 390
 
     page.locator("#autofill").check()
     page.locator("#gps").click()
@@ -144,5 +167,5 @@ with sync_playwright() as p:
     assert denied.evaluate("window.gpsCalls")==0
     assert len(submits)==1 and len(geocodes)==1
     assert not errors, errors
-    print("PASS: Mobile map, pin deep link, QR prefill, X links, copy fallback, optional photo upload/view, rounded GPS, registration, missing pin")
+    print("PASS: mobile tracker, cluster, country and photo filters, track-to-pin drawer, QR, GPS privacy, X links, registration and photo flows")
     browser.close()

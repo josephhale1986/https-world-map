@@ -11,3 +11,5 @@ Pin links use `#pin=<sighting UUID>` and open that marker and its photo panel. U
 The new host needs to be on the origin allowlist in both Edge Functions. The map subdomain is already configured in the backend. The bare domain and www are different origins. Before switching the site or printing QR codes, test reading pins and posting one consensual sighting and one optional photo at the final HTTPS origin. Keep any old QR destination reachable until you confirm where printed codes go.
 
 Browser regression test: start `python -m http.server 8621 --bind 127.0.0.1` in this directory, install Playwright for Python and its Chromium browser, then run `python tests/map_smoke.py`. It exercises the mobile page with synthetic pin, image and GPS fixtures. It does not write to the hosted database.
+
+The map home is map-first with zoom clusters, country and photo filters, a mobile pin drawer, and the Fresh Tracks strip. Fresh Tracks loads up to twelve recent photo records and displays at most one per public pin. The With photos filter uses all visible photo IDs. The QR check-in keeps registration first. No new backend schema or service is required.
